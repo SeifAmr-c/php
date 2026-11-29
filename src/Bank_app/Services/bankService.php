@@ -1,10 +1,11 @@
 <?php
 namespace App\Services;
 use App\Interfaces\AccountRepoInterface;
+use PDO;
+use Throwable;
 
 class BankService{
-    
-public function __construct(private AccountRepoInterface $accountRepoInterface)
+public function __construct(private AccountRepoInterface $accountRepoInterface,private PDO $pdo)
 {
 }
 public function deposit(int $id, float $balance):bool{
@@ -36,6 +37,51 @@ public function  withdraw(int $id, float $amount):bool{
     $Balance = $this->accountRepoInterface->updateBalance($account->getId(),$newBalance);
     return $Balance; 
 
+}
+
+public function transfer(int $senderID,int $ReceiverID,float $amount):bool{
+    if($senderID === $ReceiverID || $amount <= 0 || $senderID <= 0 || $ReceiverID <=0){
+        return false; 
+    }
+
+    try{
+
+    $this->pdo->beginTransaction();
+
+    $accountSender = $this->accountRepoInterface->findAnAccount($senderID);
+    $accountReceiver = $this->accountRepoInterface->findAnAccount($ReceiverID);
+    
+    if(!$accountSender || !$accountReceiver){
+        return false; 
+    }
+
+    if($accountSender->getBalance() < $amount){
+        return false;
+    }
+
+    $amountSender = $accountSender->getBalance() - $amount;
+    $amountReceiver = $accountReceiver->getBalance() + $amount ;
+
+    $updateBalanceForSender = $this->accountRepoInterface->updateBalance($accountSender->getId(),$amountSender);
+    $updateBalanceForReceiver = $this->accountRepoInterface->updateBalance($accountReceiver->getId(),$amountReceiver);
+
+    if(!$updateBalanceForSender || !$updateBalanceForReceiver){
+        $this->pdo->rollBack();
+        return false;
+    }
+
+    $this->pdo->commit();
+    return true;
+
+        
+    }catch(Throwable $e){
+    
+    if($this->pdo->inTransaction()){
+        $this->pdo->rollBack();
+    }
+    $e->getMessage();
+    return false;
+    }
 }
 
 

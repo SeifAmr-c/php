@@ -77,4 +77,23 @@ class AccountRepo implements AccountRepoInterface{
             ':id'=>$id
         ]);
     }
+
+    public function findAnAccountForUpdate(int $id) :?Account{
+        $stmt = $this->pdo->prepare('SELECT * FROM accounts where id= :id FOR UPDATE');
+        $stmt->execute([
+            ':id'=>$id
+        ]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC); // return an associative array (column names become array keys)
+
+        if($result === false){
+            return null;
+        }
+
+        return new Account(
+                (int)$result['id'],
+                (string)$result['owner'],
+                (float)$result['balance']
+                );
+    }   
+
 }

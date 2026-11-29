@@ -10,4 +10,5 @@ interface AccountRepoInterface{
     public function updateBalance(int $id,float $balance):bool;
     public function deleteAccount(int $id):bool;
     public function retreiveAllAccounts():array;
+    public function findAnAccountForUpdate(int $id): ?Account;
 }

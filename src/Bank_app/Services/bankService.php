@@ -48,9 +48,9 @@ public function transfer(int $senderID,int $ReceiverID,float $amount):bool{
 
     $this->pdo->beginTransaction();
 
-    $accountSender = $this->accountRepoInterface->findAnAccount($senderID);
-    $accountReceiver = $this->accountRepoInterface->findAnAccount($ReceiverID);
-    
+    $accountSender = $this->accountRepoInterface->findAnAccountForUpdate($senderID);
+    $accountReceiver = $this->accountRepoInterface->findAnAccountForUpdate($ReceiverID);
+
     if(!$accountSender || !$accountReceiver){
         return false; 
     }

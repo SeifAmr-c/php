@@ -75,4 +75,23 @@ class  BankServiceTest extends TestCase{
 
         
     }
+    public function testWithdrawWithEnoughBalance(){
+        $account = new Account(1, 'Ahmed', 1000.00);
+
+        $this->accountRepoMock
+            ->expects($this->once())
+            ->method('findAnAccount')
+            ->with(1)
+            ->willReturn($account);
+        $this->accountRepoMock
+            ->expects($this->once())
+            ->method('updateBalance')
+            ->with(1,700)
+            ->willReturn(true);
+
+
+        $result = $this->bankService->withdraw(1,300);
+        $this->assertTrue($result);
+
+    }
 }

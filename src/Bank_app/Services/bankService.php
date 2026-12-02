@@ -52,10 +52,12 @@ public function transfer(int $senderID,int $ReceiverID,float $amount):bool{
     $accountReceiver = $this->accountRepoInterface->findAnAccountForUpdate($ReceiverID);
 
     if(!$accountSender || !$accountReceiver){
+        $this->pdo->rollBack();
         return false; 
     }
 
     if($accountSender->getBalance() < $amount){
+        $this->pdo->rollBack();
         return false;
     }
 

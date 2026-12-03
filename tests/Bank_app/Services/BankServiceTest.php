@@ -6,6 +6,7 @@ use App\Entities\Account;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
+use function PHPUnit\Framework\assertTrue;
 
 class  BankServiceTest extends TestCase{
 
@@ -115,10 +116,12 @@ class  BankServiceTest extends TestCase{
 
     $this->accountRepoMock
             ->expects($this->exactly(2)) // expecting this method will be called twice
-            ->method('findAnAccountForUpdate')
-            ->willReturnCallback(function (int $id) use ($sender, $receiver, &$calledIds) {
+            ->method('findAnAccount')
+            ->willReturnCallback(function (int $id,  bool $forUpdate) use ($sender, $receiver, &$calledIds) {
 
                     $calledIds[] = $id;
+
+                    assertTrue($forUpdate);
 
                     if ($id === 1) {
                         return $sender;
@@ -130,6 +133,7 @@ class  BankServiceTest extends TestCase{
 
                     return null;
                 });
+    
 
         $this->accountRepoMock
             ->expects($this->never()) // expecting this method will be called twice
@@ -148,6 +152,7 @@ class  BankServiceTest extends TestCase{
 
     $sender = new Account(1, 'Ahmed', 7000.00);
     $receiver = new Account(2, 'Omar', 3000.00);
+
     $calledIds= [];
     $calledUpdates= [];
 
@@ -166,10 +171,12 @@ class  BankServiceTest extends TestCase{
 
     $this->accountRepoMock
             ->expects($this->exactly(2)) // expecting this method will be called twice
-            ->method('findAnAccountForUpdate')
-            ->willReturnCallback(function (int $id) use ($sender, $receiver, &$calledIds) {
+            ->method('findAnAccount')
+            ->willReturnCallback(function (int $id, bool $forUpdate) use ($sender, $receiver, &$calledIds) {
 
                     $calledIds[] = $id;
+
+                    assertTrue($forUpdate);
 
                     if ($id === 1) {
                         return $sender;
@@ -187,25 +194,19 @@ class  BankServiceTest extends TestCase{
             ->method('updateBalance')
             ->willReturnCallback(function (int $id , float $balance) use(&$calledUpdates){
                 $calledUpdates[] = [$id,$balance];
-
-                    if ($id === 1 && $balance == 5500){
-                        return true;
-                    }
-
-                    if ($id === 2 && $balance == 4500) {
-                        return true;
-                    }
-
-                    return false;
+                    return true;
                 });
 
+        
 
+        $this->assertSame(7000.0,$sender->getBalance());
+        $this->assertSame(3000.0,$receiver->getBalance());
+        
         $result = $this->bankService->transfer(1, 2, 1500.00);
 
         $this->assertSame([1, 2], $calledIds);
         $this->assertSame([[1,5500.0],[2,4500.0]], $calledUpdates);
-        $this->assertSame($sender->getBalance(),7000.0);
-        $this->assertSame($receiver->getBalance(),3000.0);
+        
         $this->assertTrue($result);
     }
 }

@@ -12,8 +12,26 @@ class AccountRepo implements AccountRepoInterface{
         $this->pdo = $pdo;
     }
 
-	public function findAnAccount(int $id): ?Account
+	public function findAnAccount(int $id,bool $forUpdate = false): ?Account
     {
+        if($forUpdate){
+            $stmt = $this->pdo->prepare('SELECT * FROM accounts where id= :id FOR UPDATE');
+            $stmt->execute([
+            ':id'=>$id
+            ]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC); // return an associative array (column names become array keys)
+
+        if($result === false){
+            return null;
+        }
+
+        return new Account(
+                (int)$result['id'],
+                (string)$result['owner'],
+                (float)$result['balance']
+                );
+        }
+        
         $stmt = $this->pdo->prepare('SELECT * FROM accounts where id= :id');
         $stmt->execute([
             ':id'=>$id
@@ -78,22 +96,5 @@ class AccountRepo implements AccountRepoInterface{
         ]);
     }
 
-    public function findAnAccountForUpdate(int $id) :?Account{
-        $stmt = $this->pdo->prepare('SELECT * FROM accounts where id= :id FOR UPDATE');
-        $stmt->execute([
-            ':id'=>$id
-        ]);
-        $result = $stmt->fetch(PDO::FETCH_ASSOC); // return an associative array (column names become array keys)
-
-        if($result === false){
-            return null;
-        }
-
-        return new Account(
-                (int)$result['id'],
-                (string)$result['owner'],
-                (float)$result['balance']
-                );
-    }   
 
 }

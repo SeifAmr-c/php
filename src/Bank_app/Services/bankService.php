@@ -48,8 +48,8 @@ public function transfer(int $senderID,int $ReceiverID,float $amount):bool{
 
     $this->pdo->beginTransaction();
 
-    $accountSender = $this->accountRepoInterface->findAnAccountForUpdate($senderID);
-    $accountReceiver = $this->accountRepoInterface->findAnAccountForUpdate($ReceiverID);
+    $accountSender = $this->accountRepoInterface->findAnAccount($senderID,true);
+    $accountReceiver = $this->accountRepoInterface->findAnAccount($ReceiverID,true);
 
     if(!$accountSender || !$accountReceiver){
         $this->pdo->rollBack();

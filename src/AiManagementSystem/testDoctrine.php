@@ -1,12 +1,21 @@
-
 <?php
+use AiManagementSystem\Entities\Department;
 
 $entityManager = require __DIR__ . '/Config/bootstrap.php';
 
-$conn = $entityManager->getConnection();
 
-$result = $conn->executeQuery('SELECT 1')->fetchOne();
 
-if ($result == 1) {
-    echo "Doctrine connected successfully!";
+$department = new Department(); 
+$department->setName('Marketing');
+$department->setName('Finance');
+$entityManager->persist($department); // add the department object for tracing 
+$entityManager->flush(); // making sure that the changes has made also in the database 
+$findDepartment =$entityManager->find(Department::class,1);
+
+
+if ($findDepartment !== null) {
+    echo $findDepartment->getName();
+} else {
+    echo "Department not found";
 }
+

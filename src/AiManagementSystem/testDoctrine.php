@@ -18,10 +18,10 @@ $entityManager = require __DIR__ . '/Config/bootstrap.php';
     //echo "Department not found";
 //}
 
-$findDepartment = $entityManager->find(Department::class,1);
+$findDepartment = $entityManager->find(Department::class,8);
 if($findDepartment !== null){
-    $findDepartment->setName('Frontend Development');
-    echo 'Department name has been updated';
+    $entityManager->remove($findDepartment);
+    echo 'Department name has been deleted';
 }
 else{
     echo 'department not found';

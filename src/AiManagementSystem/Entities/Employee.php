@@ -1,8 +1,8 @@
 <?php
 namespace AiManagementSystem\Entities;
 use Doctrine\ORM\Mapping as ORM;
-#[ORM\Entity] // describing that this is entity 
-#[ORM\Table(name: 'employees')] // adressing the table name
+#[ORM\Entity]  
+#[ORM\Table(name: 'employees')] 
 
 class Employee {
 

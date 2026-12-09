@@ -1,29 +1,16 @@
 <?php
 use AiManagementSystem\Entities\Department;
+use AiManagementSystem\Entities\Employee;
 
 $entityManager = require __DIR__ . '/Config/bootstrap.php';
 
+$employee = new Employee();
+$department = $entityManager->find(Department::class,1);
 
+$employee->setFirstName('omar');
+$employee->setLastName('khaled');
+$employee->setEmail('omarkhaled@gmail.com');
+$employee->setDepartment($department);
 
-//$department = new Department(); 
-//$department->setName('Finance');
-//$entityManager->persist($department); // add the department object for tracing 
-//$entityManager->flush(); // making sure that the changes has made also in the database 
-//$findDepartment =$entityManager->find(Department::class,1);
-
-
-//if ($findDepartment !== null) {
-    //echo $findDepartment->getName();
-//} else {
-    //echo "Department not found";
-//}
-
-$findDepartment = $entityManager->find(Department::class,8);
-if($findDepartment !== null){
-    $entityManager->remove($findDepartment);
-    echo 'Department name has been deleted';
-}
-else{
-    echo 'department not found';
-}
+$entityManager->persist($employee);
 $entityManager->flush();

@@ -9,11 +9,11 @@ $employee = $entityManager->find(Employee::class,1);
 $departmentChange = $entityManager->find(Department::class,3);
 
 if($employee === null){
-    echo 'Employee was not found';
+    exit('Employee was not found');
 };
 
 if($departmentChange === null){
-    echo 'Department was not found';
+    exit('Department was not found');
 };
 
 $employee->setDepartment($departmentChange);

@@ -4,13 +4,18 @@ use AiManagementSystem\Entities\Employee;
 
 $entityManager = require __DIR__ . '/Config/bootstrap.php';
 
-$employee = new Employee();
-$department = $entityManager->find(Department::class,1);
+$employee = $entityManager->find(Employee::class,1);
 
-$employee->setFirstName('omar');
-$employee->setLastName('khaled');
-$employee->setEmail('omarkhaled@gmail.com');
-$employee->setDepartment($department);
+$departmentChange = $entityManager->find(Department::class,3);
 
-$entityManager->persist($employee);
+if($employee === null){
+    echo 'Employee was not found';
+};
+
+if($departmentChange === null){
+    echo 'Department was not found';
+};
+
+$employee->setDepartment($departmentChange);
+
 $entityManager->flush();

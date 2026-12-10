@@ -20,7 +20,9 @@ private ?int $id = null;
 #[ORM\Column(length:255)]
 private string $name;
 
-#[ORM\OneToMany(mappedBy:'department',targetEntity:Employee::class)]
+#[ORM\OneToMany(
+    mappedBy:'department',
+    targetEntity:Employee::class)]
 private Collection $employees;
 
 public function __construct()

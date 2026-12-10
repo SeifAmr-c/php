@@ -1,16 +1,26 @@
 <?php
-use AiManagementSystem\Entities\Department;
-use AiManagementSystem\Entities\Employee;
+
+use AiManagementSystem\Entities\Client;
+use AiManagementSystem\Entities\Project;
 
 $entityManager = require __DIR__ . '/Config/bootstrap.php';
 
-$employee = $entityManager->find(Employee::class,1); // find an employee whose id is 1, found an employee object is returned. 
+$project = new Project(); 
 
-if($employee === null){
-    exit('Employee was not found');
-};
+$client = $entityManager->find(Client::class,1);
 
+$project->setClient($client);
+$project->setDescription('the feature add a new ...');
+$project->setStatus('unfinished');
+$project->setName('feature');
 
+$entityManager->persist($project);
+$entityManager->flush();
 
-$department = $employee->getDepartment(); // the get department function return a department
-echo $department->getId().'***'.$department->getName();
+$entityManager->clear();
+
+$client = $entityManager->find(Client::class, 1);
+
+foreach ($client->getProjects() as $project) {
+    echo $project->getName() . '<br>';
+}
